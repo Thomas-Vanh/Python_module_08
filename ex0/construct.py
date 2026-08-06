@@ -13,7 +13,8 @@ def main() -> None:
         print(f"Virtual Environment: {venv}")
         print(f"Environments Path: {sys.prefix}\n")
         print("SUCCESS: You're in an isolated environment! "
-              "Safe to install packages without affectingthe global system.\n")
+              "Safe to install packages without affecting the global system."
+              "\n")
         print(f"Package installation path:\n{site.getsitepackages()[0]}")
     else:
         print("You are still pluged in\n")
