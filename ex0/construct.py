@@ -11,15 +11,15 @@ def main() -> None:
         print(f"Current Python: {sys.executable}")
         venv: str = os.path.basename(sys.prefix)
         print(f"Virtual Environment: {venv}")
-        print(f"Environments Path: {sys.prefix}\n")
+        print(f"Environment Path: {sys.prefix}\n")
         print("SUCCESS: You're in an isolated environment! "
               "Safe to install packages without affecting the global system."
               "\n")
         print(f"Package installation path:\n{site.getsitepackages()[0]}")
     else:
-        print("You are still pluged in\n")
+        print("You're still plugged in\n")
         print(f"Current Python: {sys.executable}")
-        print("Virtual Environment: None\n")
+        print("Virtual Environment: None detected\n")
         print("WARNING: You're in the global environment! "
               "The machines can see everything you install.\n")
         print(

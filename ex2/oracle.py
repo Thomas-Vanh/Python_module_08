@@ -1,6 +1,6 @@
 import os
 import sys
-import logging
+
 
 try:
     from dotenv import load_dotenv
@@ -14,28 +14,34 @@ DEFAULT_EXAMPLE_API_KEY: str = "oracle_secret_handshake_key_2026"
 
 def oracle() -> None:
     load_dotenv()
-    print("ORACLE STATUS: Reading the Matrix...")
-    matrix_mode: str = os.getenv("MATRIX_MODE", "development").lower()
-    db_url: str | None = os.getenv("DATABASE_URL")
-    api_key: str | None = os.getenv("API_KEY")
-    log_level_raw: str = os.getenv("LOG_LEVEL", "INFO").upper()
-    zion_endpoint: str | None = os.getenv("ZION_ENDPOINT")
+    print("\nORACLE STATUS: Reading the Matrix...\n")
+    matrix_mode_raw = os.getenv("MATRIX_MODE")
+    matrix_mode = (matrix_mode_raw or "development").lower()
+    log_level_raw = os.getenv("LOG_LEVEL")
+    db_url = os.getenv("DATABASE_URL")
+    api_key = os.getenv("API_KEY")
+    log_level = (log_level_raw or "INFO").upper()
+    zion_endpoint = os.getenv("ZION_ENDPOINT")
 
-    missing_vars: list[str] = []
-    if not db_url:
-        missing_vars.append("DATABASE_URL")
-    if not api_key:
-        missing_vars.append("API_KEY")
-    if not zion_endpoint:
-        missing_vars.append("ZION_ENDPOINT")
+    missing_vars = []
+
+    for name, value in {
+        "MATRIX_MODE": matrix_mode,
+        "DATABASE_URL": db_url,
+        "API_KEY": api_key,
+        "LOG_LEVEL": log_level,
+        "ZION_ENDPOINT": zion_endpoint,
+    }.items():
+        if value is None or value.strip() == "":
+            missing_vars.append(name)
+    if not matrix_mode_raw:
+        print("[WARNING] MATRIX_MODE missing, using default: development")
+    if not log_level_raw:
+        print("[WARNING] LOG_LEVEL missing, using default: INFO")
     if missing_vars:
-        print("\n [WARNING] Incomplete config detected!")
+        print("[WARNING] Incomplete config detected!")
         print(f"Missing variables : {missing_vars}")
         print("Initialize a .env  file.\n")
-
-    log_format: str = "%(asctime)s [%(levelname)s] %(message)s"
-    num_lvl: int = getattr(logging, log_level_raw, logging.INFO)
-    logging.basicConfig(level=num_lvl, format=log_format)
 
     db_status: str = "Disconnected"
     api_status: str = "Unauthenticated"
@@ -56,7 +62,7 @@ def oracle() -> None:
     print(f"Mode: {matrix_mode}")
     print(f"Database: {db_status}")
     print(f"API Access: {api_status}")
-    print(f"Log Level: {log_level_raw}")
+    print(f"Log Level: {log_level}")
     print(f"Zion Network: {zion_status}")
     print("\nEnvironment security check:")
 
@@ -65,16 +71,22 @@ def oracle() -> None:
         and
         matrix_mode == "production"
     ):
-        print("[FAIL] Using default example API_KEY in production mode!")
+        print("[WARN] Using default example API_KEY in production mode!")
     else:
         print("[OK] No hardcoded secrets detected")
 
-    if os.path.exists(".env"):
+    if not missing_vars:
         print("[OK] .env file properly configured")
     else:
-        print("[WARN] .env file missing (Running on environment defaults)")
+        print("[WARN] .env not configured properly")
 
-    if os.environ.get("MATRIX_MODE") and os.environ.get("API_KEY"):
+    if any(var in os.environ for var in (
+        "MATRIX_MODE",
+        "DATABASE_URL",
+        "API_KEY",
+        "LOG_LEVEL",
+        "ZION_ENDPOINT",
+    )):
         print("[OK] Production overrides active and validated")
     else:
         print("[OK] Production overrides available")
