@@ -92,18 +92,21 @@ def main() -> None:
     compare_package_managers(installed)
 
     import pandas as pd  # noqa: E402
-    import numpy as np  # noqa: E402
-    import matplotlib.pyplot as plt  # noqa: E402
-    from matplotlib.figure import Figure  # noqa: E402
+    import numpy as np
+    import matplotlib.pyplot as plt
+    from matplotlib.figure import Figure
+    import numpy.typing as npt
 
     print("\nAnalyzing Matrix data...")
     print("Processing 1000 data points...")
 
     try:
         rng: np.random.Generator = np.random.default_rng(seed=42)
-        timestamps: np.ndarray = np.arange(1000)
-        sentinel_stream: np.ndarray = rng.normal(loc=50, scale=15, size=1000)
-        agent_pings: np.ndarray = rng.poisson(lam=5, size=1000)
+        timestamps: npt.NDArray[np.int64] = np.arange(1000)
+        sentinel_stream: npt.NDArray[np.float64] = rng.normal(loc=50,
+                                                              scale=15,
+                                                              size=1000)
+        agent_pings: npt.NDArray[np.int64] = rng.poisson(lam=5, size=1000)
         df: pd.DataFrame = pd.DataFrame({
             "Tick": timestamps,
             "Sentinel_Load": sentinel_stream,
